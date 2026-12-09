@@ -47,8 +47,8 @@ submission media, not in this repository.
 | Web app on Amplify, free tier, public URL | Done — production https://because.amplify.app, Basic plan |
 | GitHub repo, public, OSI license, README | Done — MIT, https://github.com/detailyang/because |
 | Demo video under 3 minutes, verbal competition mention, `#AWSAmplifyCompetition` first in description | Done — 1:34, https://youtu.be/LtD2cYoqMlc |
-| Article ≥500 words on Builder Center (build, why it matters, aha, tip, lessons, cost, category, links) | Drafted in `docs/article.md`; publishing pending |
-| One category tag | #workplace-efficiency |
+| Article ≥500 words on Builder Center (build, why it matters, aha, tip, lessons, cost, category, links) | Published — 508 words, https://builder.aws.com/post/3NEzYLjppNCQ6PZ8cKPctPCOQ9w_h |
+| One category tag | #workplace-efficiency (applied to the project) |
 | Original, unpublished app | Yes — new repository, new code |
 
 ## Backend
@@ -66,8 +66,18 @@ $ node scripts/check-rls.mjs
 
 The two probe users and their row were deleted afterwards.
 
+## Submission
+
+| Artifact | URL |
+| --- | --- |
+| Project | https://builder.aws.com/project/3NEvYSMod45gEI7uMtPQu2HS1fc |
+| Article | https://builder.aws.com/post/3NEzYLjppNCQ6PZ8cKPctPCOQ9w_h |
+| Live app | https://because.amplify.app |
+| Code | https://github.com/detailyang/because |
+| Video | https://youtu.be/LtD2cYoqMlc |
+
 ## Open work
 
 1. Public share pages (`slug`) are allowed by the policy but have no UI yet.
 2. Connect the GitHub repository so `main` deploys production automatically.
-3. Demo video, article, and the Builder Center project post.
+3. Optional: link the article and project from the video description.
