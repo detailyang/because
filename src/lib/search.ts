@@ -134,9 +134,9 @@ export function rank(
     };
   });
   const ranked = scored.sort((a, b) => b.score - a.score);
-  const strong = ranked.filter((row) => row.score >= 0.32 || row.lexical >= 0.2);
+  const strong = ranked.filter((row) => row.score >= 0.22 || row.lexical >= 0.12);
   // Keep a weak tail only when nothing is strong, so a miss still shows the closest records.
-  return (strong.length ? strong : ranked.filter((row) => row.score >= 0.12)).slice(0, 6);
+  return (strong.length ? strong : ranked.filter((row) => row.score >= 0.1)).slice(0, 5);
 }
 
 export function missingEmbeddings(decisions: Decision[]): Decision[] {

@@ -329,6 +329,26 @@ export default function Workspace() {
                   onSelect={() => setSelectedId(row.decision.id)}
                 />
               ))}
+
+              {results.length > 0 && results.length < 3 && (
+                <section className="pt-2">
+                  <p className="label">Also in this workspace</p>
+                  <div className="mt-2 space-y-2">
+                    {decisions
+                      .filter((decision) => !results.some((row) => row.decision.id === decision.id))
+                      .slice(0, 3)
+                      .map((decision) => (
+                        <DecisionRow
+                          key={decision.id}
+                          decision={decision}
+                          query=""
+                          selected={decision.id === selectedId}
+                          onSelect={() => setSelectedId(decision.id)}
+                        />
+                      ))}
+                  </div>
+                </section>
+              )}
             </div>
           ) : (
             <div className="mt-8 space-y-8">

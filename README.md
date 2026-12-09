@@ -10,6 +10,7 @@ Built for the AWS Amplify **Amplify Your Ideas** competition. Category: **#workp
 
 - Live app: https://because.amplify.app
 - Preview: https://preview-gt37--because.amplify.app
+- Demo video: https://youtu.be/LtD2cYoqMlc
 - Demo workspace: `/workspace` (no sign-up, fictional data)
 - License: MIT
 

@@ -46,8 +46,8 @@ submission media, not in this repository.
 | Amplify skill installed and used | Done — transcript above |
 | Web app on Amplify, free tier, public URL | Done — production https://because.amplify.app, Basic plan |
 | GitHub repo, public, OSI license, README | Done — MIT, https://github.com/detailyang/because |
-| Demo video under 3 minutes, verbal competition mention, `#AWSAmplifyCompetition` first in description | To record |
-| Article ≥500 words on Builder Center (build, why it matters, aha, tip, lessons, cost, category, links) | Draft needed |
+| Demo video under 3 minutes, verbal competition mention, `#AWSAmplifyCompetition` first in description | Done — 1:34, https://youtu.be/LtD2cYoqMlc |
+| Article ≥500 words on Builder Center (build, why it matters, aha, tip, lessons, cost, category, links) | Drafted in `docs/article.md`; publishing pending |
 | One category tag | #workplace-efficiency |
 | Original, unpublished app | Yes — new repository, new code |
 
