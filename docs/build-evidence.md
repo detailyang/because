@@ -44,18 +44,30 @@ submission media, not in this repository.
 | Requirement | Status |
 | --- | --- |
 | Amplify skill installed and used | Done — transcript above |
-| Web app on Amplify, free tier, public URL | Done — preview environment, Basic plan |
-| GitHub repo, public, OSI license, README | Done — MIT |
+| Web app on Amplify, free tier, public URL | Done — production https://because.amplify.app, Basic plan |
+| GitHub repo, public, OSI license, README | Done — MIT, https://github.com/detailyang/because |
 | Demo video under 3 minutes, verbal competition mention, `#AWSAmplifyCompetition` first in description | To record |
 | Article ≥500 words on Builder Center (build, why it matters, aha, tip, lessons, cost, category, links) | Draft needed |
 | One category tag | #workplace-efficiency |
 | Original, unpublished app | Yes — new repository, new code |
 
-## Open engineering work
+## Backend
 
-1. Amplify Gen 3 backend: managed Postgres, Better Auth sign-in, Data API, row-level security per
-   workspace; migrate the workspace store from `localStorage` to the Data API while keeping the
-   demo workspace readable by anonymous visitors.
-2. Production environment deploy (needs explicit approval) and a stable URL for judging.
-3. Optional: connect the GitHub repository so `main` deploys production automatically.
-4. Add screenshots to the README.
+Amplify Gen 3 backend on both environments: managed Postgres, Better Auth email/password sign-in, and a
+PostgREST-compatible data API. One migration creates `public.decisions` with grants, row-level security and
+four owner-scoped policies plus an anonymous read policy for rows that carry a share slug.
+
+Verified against the preview deployment:
+
+```
+$ node scripts/check-rls.mjs
+{ own: 1, other: 0, anon: 0 } OK
+```
+
+The two probe users and their row were deleted afterwards.
+
+## Open work
+
+1. Public share pages (`slug`) are allowed by the policy but have no UI yet.
+2. Connect the GitHub repository so `main` deploys production automatically.
+3. Demo video, article, and the Builder Center project post.

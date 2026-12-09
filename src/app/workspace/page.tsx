@@ -2,16 +2,22 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AuthDialog } from "@/components/AuthDialog";
 import { DecisionForm, type DraftDecision } from "@/components/DecisionForm";
 import { Highlight, ScorePill, StatusPill, Tag } from "@/components/bits";
 import { decisionText, getEmbedder, missingEmbeddings, rank } from "@/lib/search";
+import { currentUser, insertRemoteDecision, listRemoteDecisions, signOut, type SessionUser } from "@/lib/backend";
 import { dueForReview, formatDate, loadDecisions, newDecisionId, resetWorkspace, saveDecisions } from "@/lib/store";
 import type { Decision, Ranked } from "@/lib/types";
 
 type ModelState = "loading" | "ready" | "unavailable";
 
 export default function Workspace() {
-  const [decisions, setDecisions] = useState<Decision[]>([]);
+  const [localDecisions, setLocalDecisions] = useState<Decision[]>([]);
+  const [remoteDecisions, setRemoteDecisions] = useState<Decision[]>([]);
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [saveNote, setSaveNote] = useState("");
   const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Ranked[]>([]);
@@ -23,14 +29,31 @@ export default function Workspace() {
 
   const embedRef = useRef<Awaited<ReturnType<typeof getEmbedder>>>(null);
   const searchInput = useRef<HTMLInputElement>(null);
+  const decisions = useMemo(() => {
+    const seen = new Set<string>();
+    return [...remoteDecisions, ...localDecisions].filter((decision) => {
+      if (seen.has(decision.id)) return false;
+      seen.add(decision.id);
+      return true;
+    });
+  }, [remoteDecisions, localDecisions]);
+
   const stateRef = useRef<Decision[]>([]);
   stateRef.current = decisions;
 
   useEffect(() => {
     const stored = loadDecisions();
-    setDecisions(stored);
+    setLocalDecisions(stored);
     setEmbedded(stored.filter((decision) => decision.embedding?.length).length);
     setReady(true);
+
+    void (async () => {
+      const sessionUser = await currentUser();
+      if (!sessionUser) return;
+      setUser(sessionUser);
+      const rows = await listRemoteDecisions();
+      setRemoteDecisions(rows);
+    })();
 
     let cancelled = false;
     (async () => {
@@ -48,7 +71,7 @@ export default function Workspace() {
         try {
           const [vector] = await embed([decisionText(decision)]);
           if (cancelled) return;
-          setDecisions((current) => {
+          setLocalDecisions((current) => {
             const next = current.map((item) =>
               item.id === decision.id ? { ...item, embedding: vector } : item,
             );
@@ -137,30 +160,47 @@ export default function Workspace() {
       id: newDecisionId(),
       createdAt: new Date().toISOString(),
     };
-    const next = [decision, ...stateRef.current];
-    setDecisions(next);
-    saveDecisions(next);
     setComposerOpen(false);
     setSelectedId(decision.id);
+
+    if (user) {
+      const result = await insertRemoteDecision(decision);
+      if (!result.error && result.id) {
+        setRemoteDecisions((current) => [{ ...decision, id: result.id as string }, ...current]);
+        setSaveNote("Saved to your Postgres workspace.");
+        return;
+      }
+      setSaveNote(result.error ?? "Could not save to the server — kept on this device.");
+    } else {
+      setSaveNote("Saved on this device. Sign in to keep it in your workspace.");
+    }
+
+    const next = [decision, ...stateRef.current];
+    setLocalDecisions(next);
+    saveDecisions(next);
 
     const embed = embedRef.current;
     if (!embed) return;
     try {
       const [vector] = await embed([decisionText(decision)]);
-      setDecisions((current) => {
+      setLocalDecisions((current) => {
+        if (!current.some((item) => item.id === decision.id)) return current;
         const withVector = current.map((item) => (item.id === decision.id ? { ...item, embedding: vector } : item));
         saveDecisions(withVector);
         return withVector;
       });
+      setRemoteDecisions((current) =>
+        current.map((item) => (item.id === decision.id ? { ...item, embedding: vector } : item)),
+      );
       setEmbedded((count) => count + 1);
     } catch (error) {
       console.warn("[because] could not embed new record", error);
     }
-  }, []);
+  }, [user]);
 
   const reset = () => {
     const seeded = resetWorkspace();
-    setDecisions(seeded);
+    setLocalDecisions(seeded);
     setQuery("");
     setResults([]);
     setSelectedId(null);
@@ -179,6 +219,27 @@ export default function Workspace() {
           </span>
           <div className="ml-auto flex items-center gap-3">
             <ModelBadge model={model} embedded={embedded} total={decisions.length} />
+            {user ? (
+              <button
+                onClick={async () => {
+                  await signOut();
+                  setUser(null);
+                  setRemoteDecisions([]);
+                  setSaveNote("");
+                }}
+                className="focus-ring hidden rounded-md border border-line px-2.5 py-1.5 text-xs text-muted hover:text-ink sm:inline-block"
+                title={user.email ?? "Signed in"}
+              >
+                {user.name || user.email?.split("@")[0] || "Account"} · sign out
+              </button>
+            ) : (
+              <button
+                onClick={() => setAuthOpen(true)}
+                className="focus-ring rounded-md border border-line-strong px-3 py-2 text-sm hover:bg-surface"
+              >
+                Sign in
+              </button>
+            )}
             <button
               onClick={() => setComposerOpen(true)}
               className="focus-ring rounded-md bg-ink px-3.5 py-2 text-sm font-medium text-paper hover:opacity-90"
@@ -218,6 +279,12 @@ export default function Workspace() {
               ),
             )}
           </div>
+
+          {saveNote && (
+            <p aria-live="polite" className="mt-3 rounded-md border border-line bg-surface px-3 py-2 text-xs text-muted">
+              {saveNote}
+            </p>
+          )}
 
           <p aria-live="polite" className="mt-4 text-xs text-muted">
             {query.trim()
@@ -332,6 +399,17 @@ export default function Workspace() {
       )}
 
       <DecisionForm open={composerOpen} onClose={() => setComposerOpen(false)} onSubmit={addDecision} />
+      <AuthDialog
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSignedIn={async () => {
+          const sessionUser = await currentUser();
+          setUser(sessionUser);
+          const rows = await listRemoteDecisions();
+          setRemoteDecisions(rows);
+          setSaveNote(sessionUser ? "Signed in — records now save to Postgres." : "");
+        }}
+      />
     </div>
   );
 }
